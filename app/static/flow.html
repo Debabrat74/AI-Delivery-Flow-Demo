@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Delivery Flow Demo</title>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f5f7;color:#111827}
+header{background:#1e3a8a;color:#fff;padding:18px 24px}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;font-size:13px;opacity:.9}
+main{max-width:1100px;margin:20px auto;padding:0 16px}
+.panel{background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:16px}
+label{font-size:13px;color:#374151}
+textarea{width:100%;box-sizing:border-box;min-height:56px;border:1px solid #d1d5db;border-radius:8px;padding:8px;font:inherit;font-size:14px;margin-top:6px}
+button{border:0;border-radius:8px;padding:9px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;background:#1d4ed8;color:#fff}
+button.alt{background:#fff;color:#1d4ed8;border:1.5px solid #1d4ed8}
+button:disabled{background:#d1d5db;color:#6b7280;border-color:#d1d5db;cursor:not-allowed}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+#status{font-size:14px;color:#374151;margin-left:auto}
+.error{color:#b91c1c;font-size:13px;margin-top:8px;min-height:18px}
+.rowlabel{font-size:12px;color:#6b7280;margin:6px 2px 2px;text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;align-items:stretch;overflow-x:auto;padding:4px 2px 12px}
+.card{flex:0 0 140px;border-radius:10px;border:2px solid #d1d5db;background:#fff;padding:10px;box-sizing:border-box;min-height:100px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.card b{display:block;font-size:14px}
+.card small{display:block;color:#6b7280;font-size:12px;margin-top:4px}
+.tag{display:inline-block;font-size:11px;font-weight:600;border-radius:6px;padding:1px 6px;margin-top:6px}
+.arrow{flex:0 0 26px;display:flex;align-items:center;justify-content:center;color:#6b7280;font-size:18px}
+.s-done{border-color:#15803d;background:#f0fdf4}
+.s-waiting{border-color:#b45309;background:#fffbeb}
+.s-ready{border-color:#1d4ed8;background:#eff6ff}
+.s-pending{opacity:.7}
+.sel{outline:3px solid #1d4ed8;outline-offset:2px}
+.t-human{background:#dcfce7;color:#14532d}
+.t-ai{background:#dbeafe;color:#1e3a8a}
+.t-tool{background:#e5e7eb;color:#111827}
+.muted{color:#6b7280;font-size:13px}
+#detail h3{margin:0 0 4px;font-size:16px}
+#doutput{white-space:pre-wrap;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:10px;font-size:13px;margin:10px 0;min-height:48px;font-family:inherit}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header>
+  <h1>AI Delivery Flow Demo</h1>
+  <p>AI drafts each document, tools do the technical steps, and a person approves every step before the next one starts.</p>
+</header>
+
+<main>
+  <section class="panel">
+    <label for="req">Business requirement</label>
+    <textarea id="req">Add a reorder reminder that texts customers when they usually run out of milk.</textarea>
+    <div class="bar">
+      <button id="start">Start new run</button>
+      <span id="status">No run yet</span>
+    </div>
+    <div class="error" id="error"></div>
+  </section>
+
+  <section class="panel">
+    <div class="rowlabel">Plan and build</div>
+    <div class="row" id="row1"></div>
+    <div class="rowlabel">Test, release, and roll out</div>
+    <div class="row" id="row2"></div>
+  </section>
+
+  <section class="panel" id="detail">
+    <h3 id="dtitle">Select a step</h3>
+    <div id="dmeta" class="muted"></div>
+    <pre id="doutput">Click a step to see what was produced.</pre>
+    <div class="actions">
+      <button id="advance" disabled>Run this step</button>
+      <button id="approve" class="alt" disabled>Approve</button>
+    </div>
+  </section>
+</main>
+
+<script>
+var stages = [];
+var run = null;
+var selected = null;
+var busy = false;
+
+var LABELS = {
+  requirement: 'Requirement', prd: 'PRD', epic: 'Jira epic', stories: 'Jira stories and tests',
+  dev: 'Dev change', pr: 'Pull request', test: 'Tests', merge: 'Merge', ci: 'CI',
+  cd: 'CD deploy', rollout: 'Rollout'
+};
+var KIND = { human: 'Person', ai: 'AI drafts', tool: 'Tool (demo)' };
+var STATE = { done: 'Approved', waiting: 'Waiting for approval', ready: 'Ready to run', pending: 'Not started' };
+
+function $(id) { return document.getElementById(id); }
+
+function setError(msg) { $('error').textContent = msg || ''; }
+
+async function api(path, method, body) {
+  var opts = { method: method || 'GET', headers: {} };
+  if (body !== undefined) {
+    opts.headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(body);
+  }
+  var res = await fetch(path, opts);
+  var data = null;
+  try { data = await res.json(); } catch (e) { data = null; }
+  if (!res.ok) {
+    var detail = data && typeof data.detail === 'string' ? data.detail : 'Something went wrong. Please try again.';
+    throw new Error(detail);
+  }
+  return data;
+}
+
+function stageState(i) {
+  if (!run) return 'pending';
+  if (i < run.current) return 'done';
+  if (i === run.current && run.status === 'waiting_approval') return 'waiting';
+  if (i === run.current && run.status === 'ready') return 'ready';
+  return 'pending';
+}
+
+function statusText() {
+  if (!run) return 'No run yet';
+  if (run.status === 'done') return 'Run ' + run.id + ': done';
+  if (run.status === 'waiting_approval') return 'Run ' + run.id + ': waiting for your approval';
+  return 'Run ' + run.id + ': ready for the next step';
+}
+
+function makeCard(i) {
+  var name = stages[i].name, kind = stages[i].kind, state = stageState(i);
+  var card = document.createElement('button');
+  card.className = 'card s-' + state + (selected === i ? ' sel' : '');
+  card.innerHTML = '<b>' + (i + 1) + '. ' + LABELS[name] + '</b>' +
+    '<small>' + STATE[state] + '</small>' +
+    '<span class="tag t-' + kind + '">' + KIND[kind] + '</span>';
+  card.addEventListener('click', function () { selected = i; render(); });
+  return card;
+}
+
+function render() {
+  $('status').textContent = statusText();
+  if (run && selected === null) { selected = run.current; }
+
+  var rows = [$('row1'), $('row2')];
+  rows[0].innerHTML = '';
+  rows[1].innerHTML = '';
+  for (var i = 0; i < stages.length; i++) {
+    var target = i < 6 ? rows[0] : rows[1];
+    if (target.children.length > 0) {
+      var arrow = document.createElement('div');
+      arrow.className = 'arrow';
+      arrow.textContent = '→';
+      target.appendChild(arrow);
+    }
+    target.appendChild(makeCard(i));
+  }
+
+  if (selected === null) {
+    $('dtitle').textContent = 'Select a step';
+    $('dmeta').textContent = '';
+    $('doutput').textContent = 'Start a run, then click a step to see what was produced.';
+  } else {
+    $('dtitle').textContent = (selected + 1) + '. ' + LABELS[stages[selected].name];
+    $('dmeta').textContent = KIND[stages[selected].kind] + ' · ' + STATE[stageState(selected)];
+    var entry = run && run.history[selected];
+    $('doutput').textContent = entry ? entry.output : 'Not run yet.';
+  }
+
+  var onCurrent = run && selected === run.current;
+  $('advance').disabled = busy || !(onCurrent && run.status === 'ready');
+  $('approve').disabled = busy || !(onCurrent && run.status === 'waiting_approval');
+}
+
+async function startRun() {
+  setError('');
+  busy = true; render();
+  try {
+    run = await api('/runs', 'POST', { requirement: $('req').value });
+    selected = run.current;
+  } catch (e) { setError(e.message); }
+  busy = false; render();
+}
+
+async function advanceStep() {
+  setError('');
+  busy = true; render();
+  try {
+    run = await api('/runs/' + run.id + '/advance', 'POST');
+    selected = run.current;
+  } catch (e) { setError(e.message); }
+  busy = false; render();
+}
+
+async function approveStep() {
+  setError('');
+  busy = true; render();
+  try {
+    run = await api('/runs/' + run.id + '/approve', 'POST');
+    selected = run.current;
+  } catch (e) { setError(e.message); }
+  busy = false; render();
+}
+
+$('start').addEventListener('click', startRun);
+$('advance').addEventListener('click', advanceStep);
+$('approve').addEventListener('click', approveStep);
+
+api('/stages').then(function (list) {
+  stages = list;
+  render();
+}).catch(function (e) {
+  setError('Could not load the flow: ' + e.message);
+});
+</script>
+</body>
+</html>

@@ -53,7 +53,10 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-Then open http://127.0.0.1:8000/docs. The API page lets you create a run, advance it, and approve each step, all from the browser.
+Then open two pages in your browser:
+
+- http://127.0.0.1:8000/ is the visual flow. Start a run, run each step, and approve it.
+- http://127.0.0.1:8000/docs is the API page, for trying each endpoint directly.
 
 To get real AI drafts, set `ANTHROPIC_API_KEY` in your terminal before you start the app. Without it, each AI step returns a clearly labeled placeholder.
 

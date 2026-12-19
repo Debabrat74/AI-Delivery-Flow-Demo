@@ -1,9 +1,15 @@
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from app import runs
+from app.stages import STAGES
 
 app = FastAPI(title="AI Delivery Flow Demo")
+
+FLOW_PAGE = Path(__file__).parent / "static" / "flow.html"
 
 
 class NewRun(BaseModel):
@@ -19,9 +25,19 @@ def _call(fn, run_id: str):
         raise HTTPException(status_code=409, detail=str(exc))
 
 
+@app.get("/", response_class=HTMLResponse)
+def flow_page():
+    return FLOW_PAGE.read_text(encoding="utf-8")
+
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/stages")
+def list_stages():
+    return [{"name": name, "kind": kind} for name, kind in STAGES]
 
 
 @app.post("/runs", status_code=201)
