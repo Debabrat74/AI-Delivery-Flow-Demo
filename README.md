@@ -10,18 +10,26 @@ Every arrow waits for a person to approve the step before the next one starts.
 
 ```mermaid
 flowchart TD
-  R["1. Requirement<br/>(person writes it)"]:::human
-  P["2. PRD<br/>(AI drafts)"]:::ai
-  E["3. Jira epic<br/>(AI drafts)"]:::ai
-  S["4. Jira stories + test conditions<br/>(AI drafts)"]:::ai
-  D["5. Dev: small code change<br/>(AI proposes)"]:::ai
-  PR["6. Pull request<br/>(AI drafts)"]:::ai
-  T["7. Tests run<br/>(GitHub Actions)"]:::tool
-  M["8. Merge<br/>(person approves)"]:::human
-  CI["9. CI<br/>(GitHub Actions)"]:::tool
-  CD["10. CD: deploy<br/>(GitHub Actions)"]:::tool
-  RO["11. Rollout<br/>(person approves)"]:::human
-  R --> P --> E --> S --> D --> PR --> T --> M --> CI --> CD --> RO
+  subgraph ROW1["Plan and build"]
+    direction LR
+    R["1. Requirement<br/>(person writes it)"]:::human
+    P["2. PRD<br/>(AI drafts)"]:::ai
+    E["3. Jira epic<br/>(AI drafts)"]:::ai
+    S["4. Jira stories + test conditions<br/>(AI drafts)"]:::ai
+    D["5. Dev: small code change<br/>(AI proposes)"]:::ai
+    PR["6. Pull request<br/>(AI drafts)"]:::ai
+    R --> P --> E --> S --> D --> PR
+  end
+  subgraph ROW2["Test, release, and roll out"]
+    direction LR
+    T["7. Tests run<br/>(GitHub Actions)"]:::tool
+    M["8. Merge<br/>(person approves)"]:::human
+    CI["9. CI<br/>(GitHub Actions)"]:::tool
+    CD["10. CD: deploy<br/>(GitHub Actions)"]:::tool
+    RO["11. Rollout<br/>(person approves)"]:::human
+    T --> M --> CI --> CD --> RO
+  end
+  PR -->|"continues on the next row"| T
   classDef ai fill:#dbeafe,stroke:#1d4ed8,color:#1e3a8a
   classDef tool fill:#e5e7eb,stroke:#6b7280,color:#111827
   classDef human fill:#dcfce7,stroke:#15803d,color:#14532d
