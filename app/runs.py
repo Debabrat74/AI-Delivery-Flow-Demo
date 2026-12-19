@@ -44,7 +44,8 @@ def advance(run_id: str) -> dict:
     if run["status"] != "ready":
         raise Conflict("Approve the current step before moving on.")
     name, kind = STAGES[run["current"]]
-    output = run_stage(name, kind, run["requirement"])
+    previous = run["history"][-1]["output"]
+    output = run_stage(name, kind, run["requirement"], previous)
     run["history"].append({"stage": name, "kind": kind, "output": output, "approved": False})
     run["status"] = "waiting_approval"
     return run
