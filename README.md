@@ -84,13 +84,12 @@ What's real today:
 - Tests on every push, run by GitHub Actions.
 
 What's simulated for now:
-- Jira tickets, which are only stored in the run.
+- Jira tickets are real when the Jira settings are present, and simulated otherwise.
 - Pull requests, branches, and merges on GitHub.
 - Deployment and rollout.
 
 Planned next:
 - A simple visual page that shows the flow and each step's status.
-- Real Jira tickets through the Jira API.
 - Real branches and pull requests on GitHub.
 - A rollout to a demo server, after approval.
 

@@ -4,7 +4,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
-from app import runs
+from app import jira, runs
 from app.stages import STAGES
 
 app = FastAPI(title="AI Delivery Flow Demo")
@@ -40,6 +40,14 @@ def list_stages():
     return [{"name": name, "kind": kind} for name, kind in STAGES]
 
 
+@app.get("/jira/status")
+def jira_status():
+    try:
+        return jira.check_connection()
+    except jira.JiraError as exc:
+        return {"configured": True, "ok": False, "message": str(exc)}
+
+
 @app.post("/runs", status_code=201)
 def create_run(body: NewRun):
     return runs.create_run(body.requirement)
@@ -57,4 +65,11 @@ def advance(run_id: str):
 
 @app.post("/runs/{run_id}/approve")
 def approve(run_id: str):
-    return _call(runs.approve, run_id)
+    try:
+        return runs.approve(run_id)
+    except runs.NotFound:
+        raise HTTPException(status_code=404, detail="Run not found")
+    except runs.Conflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+    except jira.JiraError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
