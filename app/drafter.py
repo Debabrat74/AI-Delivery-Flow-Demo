@@ -20,13 +20,17 @@ def draft(stage: str, requirement: str, previous_output: str) -> str:
     model = os.environ.get("CLAUDE_MODEL", "claude-haiku-5-5")
     message = client.messages.create(
         model=model,
-        max_tokens=400,
+        max_tokens=1000,
         system="You are a product manager's assistant. Be brief and concrete.",
         messages=[
             {
                 "role": "user",
-                "content": f"{PROMPTS[stage]}\n\nRequirement: {requirement}\n\nPrevious output: {previous_output[:600]}",
+                "content": f"{PROMPTS[stage]}\n\nRequirement: {requirement}\n\nPrevious output: {previous_output[:4000]}",
             }
         ],
     )
-    return message.content[0].text
+    # Newer models can send a "thinking" block first. Use the block that holds the written text.
+    text_blocks = [block for block in message.content if getattr(block, "type", "") == "text"]
+    if not text_blocks:
+        raise RuntimeError("The AI reply contained no text.")
+    return text_blocks[0].text

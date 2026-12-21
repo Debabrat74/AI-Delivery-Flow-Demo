@@ -30,6 +30,12 @@ def is_configured() -> bool:
     return bool(site and email and token)
 
 
+def browse_url(key: str) -> str:
+    """Web address of a Jira item, for the reader to click. Empty when Jira is not connected."""
+    site = _config()[0]
+    return f"{site}/browse/{key}" if is_configured() else ""
+
+
 def _request(method: str, path: str, body=None):
     site, email, token, _ = _config()
     data = json.dumps(body).encode("utf-8") if body is not None else None

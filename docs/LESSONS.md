@@ -20,3 +20,11 @@ PM lessons from building the demo, for the LinkedIn showcase. Each entry: what h
 
 **PM takeaway.** Before asking for a UI, ask whether the API page already gives you a working demo and a testable contract. Keep it behind login on any public server, since it lets anyone run every action.
 
+## D3. An AI drafter is only as accurate as the context it gets (Dec 21, 2026)
+
+**What happened.** The first real PRD draft was well organized: problem, users, goals, requirements, and out-of-scope items. But it described a product this app doesn't have. It mentioned task boards, lists, and team managers. The drafter only sees the one-line requirement, so it filled the gaps from general knowledge.
+
+**What it teaches.** AI output looks confident even when it's about the wrong product. The quality of a draft depends on the context it's given, not only the request.
+
+**PM takeaway.** Before trusting AI drafts, give the drafter a short description of the real product, such as the screens, the users, and what exists today. Then check each draft against that description. Next step for this demo: add a product-context section to the prompts.
+

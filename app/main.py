@@ -5,7 +5,11 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from app import jira, runs
+from app.envfile import ENV_FILE, load_env_file
 from app.stages import STAGES
+
+# Read the project's .env settings file (if present) before anything uses them.
+load_env_file(ENV_FILE)
 
 app = FastAPI(title="AI Delivery Flow Demo")
 

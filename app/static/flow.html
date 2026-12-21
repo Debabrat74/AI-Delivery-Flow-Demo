@@ -57,7 +57,7 @@ button:disabled{background:#e2e8f0;color:#94a3b8;border-color:#e2e8f0;box-shadow
 <main>
   <section class="panel">
     <label for="req">Business requirement</label>
-    <textarea id="req">Add a reorder reminder that texts customers when they usually run out of milk.</textarea>
+    <textarea id="req">Change the grey "Not started" cards to Amber</textarea>
     <div class="bar">
       <button id="start">Start new run</button>
       <span id="status">No run yet</span>
@@ -73,6 +73,7 @@ button:disabled{background:#e2e8f0;color:#94a3b8;border-color:#e2e8f0;box-shadow
   </section>
 
   <section class="panel" id="detail">
+    <p class="rowlabel">Each step's output appears in the panel below the cards</p>
     <h3 id="dtitle">Select a step</h3>
     <div id="dmeta" class="muted"></div>
     <pre id="doutput">Click a step to see what was produced.</pre>
@@ -175,6 +176,10 @@ function render() {
   var onCurrent = run && selected === run.current;
   $('advance').disabled = busy || !(onCurrent && run.status === 'ready');
   $('approve').disabled = busy || !(onCurrent && run.status === 'waiting_approval');
+  // While a run is in progress, lock the start button and the requirement box.
+  var inProgress = !!run && run.status !== 'done';
+  $('start').disabled = busy || inProgress;
+  $('req').disabled = inProgress;
 }
 
 async function startRun() {
