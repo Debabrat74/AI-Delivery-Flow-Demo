@@ -28,3 +28,24 @@ PM lessons from building the demo, for the LinkedIn showcase. Each entry: what h
 
 **PM takeaway.** Before trusting AI drafts, give the drafter a short description of the real product, such as the screens, the users, and what exists today. Then check each draft against that description. Next step for this demo: add a product-context section to the prompts.
 
+## D4. Keep secrets in one git-ignored settings file, not in the terminal (Dec 21, 2026)
+
+**What happened.** The Jira settings lasted only as long as the Git Bash window that set them. Each new window lost them, and the app quietly fell back to simulated Jira keys (SIM-1). We first noticed when an approved epic showed "simulated, Jira not connected" instead of a real key. We then moved the settings into a `.env` file that Git ignores, and the app reads it at startup. Notepad also saved a copy named `.env.txt` once, which had to be deleted.
+
+**What it teaches.** Hidden fallbacks are risky. A demo that quietly simulates when a setting is missing can look successful while creating nothing real. Visible labels like "simulated, Jira not connected" caught it in one glance.
+
+**PM takeaway.** Ask for a clear label on every step that says whether it was real or simulated, and where its settings come from. Keep secrets in one ignored file, check that it is ignored before the first commit, and watch for copies created by accident, such as `.env.txt`.
+
+## D5. Know which changes need a restart, and keep work across restarts (Dec 21, 2026)
+
+**What happened.** We restarted the app many times, and each restart wiped the runs in progress. We also assumed a restart was needed after every edit. In practice:
+
+- Edits to the Flow Page (HTML) need only a browser refresh, because the page is read from disk on each visit.
+- Edits to Python code are picked up automatically by `--reload`, which restarts the app for you.
+- Edits to the `.env` settings file need a restart, because they're read only at startup.
+- Anything held in memory, such as runs in progress, is lost on every restart.
+
+**What it teaches.** Restarts are cheap to avoid once you know which changes need them. The costly part is state held only in memory, and the fix is to save state where a restart can't erase it.
+
+**PM takeaway.** Before a demo or test, ask what kind of change was made and what a restart would destroy. Treat "what survives a restart?" as a requirement, not an afterthought. As a consultant, I should name these nuances up front, before you spend time on a workaround.
+

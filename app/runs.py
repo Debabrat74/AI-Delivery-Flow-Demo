@@ -56,26 +56,31 @@ def advance(run_id: str) -> dict:
     return run
 
 
-def _created_note(label: str, keys: list) -> str:
-    """Text shown in the panel: what was created, with a clickable address when Jira is connected."""
+def _created_note(label: str, items: list) -> str:
+    """Text shown in the panel: what was created, its Jira title, and a clickable address when Jira is connected."""
+    keys = [key for key, _ in items]
     if not jira.is_configured():
         return f"{label}: {', '.join(keys)} (simulated, Jira not connected)"
-    links = "\n".join(f"Open in Jira: {jira.browse_url(k)}" for k in keys)
-    return f"{label}: {', '.join(keys)}\n{links}"
+    lines = [f"{label}: {', '.join(keys)}"]
+    for key, title in items:
+        lines.append(f"Jira title: {title}")
+        lines.append(f"Open in Jira: {jira.browse_url(key)}")
+    return "\n".join(lines)
 
 
 def _push_to_jira(stage: str, output: str, run: dict) -> str:
     """Create the Jira items for an approved step. Raises JiraError if Jira refuses."""
     if stage == "epic":
-        key = jira.create_epic(jira.title_from(output), output)
+        title = jira.epic_title(output)
+        key = jira.create_epic(title, output)
         run["jira_epic"] = key
-        return _created_note("Jira epic created", [key])
+        return _created_note("Jira epic created", [(key, title)])
     if stage == "stories":
-        keys = [
-            jira.create_story(jira.title_from(story), story, run.get("jira_epic"))
-            for story in jira.split_stories(output)
-        ]
-        return _created_note("Jira stories created", keys)
+        items = []
+        for story in jira.split_stories(output):
+            title = jira.story_title(story)
+            items.append((jira.create_story(title, story, run.get("jira_epic")), title))
+        return _created_note("Jira stories created", items)
     return ""
 
 

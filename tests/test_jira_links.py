@@ -13,4 +13,4 @@ def test_no_link_when_jira_is_not_connected():
 
 
 def test_simulated_note_says_it_is_not_real():
-    assert "simulated" in runs._created_note("Jira epic created", ["SIM-1"])
+    assert "simulated" in runs._created_note("Jira epic created", [("SIM-1", "EPIC: Test")])

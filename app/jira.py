@@ -125,3 +125,13 @@ def split_stories(draft: str) -> list:
     if current:
         stories.append("\n".join(current))
     return [story.strip() for story in stories if story.strip()] or [draft]
+
+
+def epic_title(text: str) -> str:
+    """Title for a Jira epic, with the EPIC: prefix so it is easy to spot on the board."""
+    return f"EPIC: {title_from(text)}"
+
+
+def story_title(text: str) -> str:
+    """Title for a Jira story, with the STORY: prefix so it is easy to spot on the board."""
+    return f"STORY: {title_from(text)}"
