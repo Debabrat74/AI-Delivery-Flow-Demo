@@ -10,6 +10,7 @@ from app.stages import STAGES
 
 # Read the project's .env settings file (if present) before anything uses them.
 load_env_file(ENV_FILE)
+runs.restore_runs()
 
 app = FastAPI(title="AI Delivery Flow Demo")
 

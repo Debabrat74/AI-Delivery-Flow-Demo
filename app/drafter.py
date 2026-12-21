@@ -6,7 +6,13 @@ PROMPTS = {
     "prd": "Write a short product requirements doc: problem, users, goals, three requirements, and out of scope. Under 150 words.",
     "epic": "Write a Jira epic: a one-line title, then a three-sentence description. Base it on the PRD.",
     "stories": "Write three Jira user stories from the epic. Each has an 'As a / I want / so that' line and three Given/When/Then test conditions.",
-    "dev": "Propose one small code change to the sample app (a Python greeting function and its tests). Name the file and show the change as a short diff.",
+    "dev": ("Propose one small change to app/static/flow.html, the Flow Page of this demo. "
+            "Its CSS has a rule .s-pending{opacity:.6} that fades the cards whose status is Not started, "
+            "so those cards look grey and faded. Propose a change to that rule that gives Not started cards "
+            "a light amber background (for example #FEF3C7) with full opacity. Text on those cards must still "
+            "meet a 4.5:1 contrast ratio, so do not use bright amber as a background. "
+            "Return three things: the file name, the exact existing text to replace (copied character for character), "
+            "and the exact new text. Keep it to one change and do not touch any other file."),
     "pr": "Write a GitHub pull request: a title, then four bullet points describing the change and how it was tested.",
 }
 

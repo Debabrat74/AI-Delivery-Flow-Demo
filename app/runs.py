@@ -105,3 +105,14 @@ def approve(run_id: str) -> dict:
     run["status"] = "done" if run["current"] >= len(STAGES) else "ready"
     records.write_record(run)
     return run
+
+
+def restore_runs() -> int:
+    """Put back runs saved before a restart. Returns how many were restored."""
+    restored = 0
+    for saved in records.load_records():
+        run_id = saved.get("id")
+        if run_id and run_id not in _RUNS:
+            _RUNS[run_id] = saved
+            restored += 1
+    return restored

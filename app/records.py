@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 # One Markdown file per run, rewritten each time the run changes.
@@ -30,4 +31,19 @@ def write_record(run: dict) -> Path:
         lines += [f"## {number}. {label} ({state})", "", entry["output"], ""]
     path = RECORDS_DIR / f"{run['id']}.md"
     path.write_text("\n".join(lines), encoding="utf-8")
+    # The data copy is what the app reads back after a restart.
+    (RECORDS_DIR / f"{run['id']}.json").write_text(json.dumps(run, indent=2), encoding="utf-8")
     return path
+
+
+def load_records() -> list:
+    """Read every saved run back from its data copy."""
+    if not RECORDS_DIR.exists():
+        return []
+    runs = []
+    for path in sorted(RECORDS_DIR.glob("*.json")):
+        try:
+            runs.append(json.loads(path.read_text(encoding="utf-8")))
+        except (ValueError, OSError):
+            continue
+    return runs

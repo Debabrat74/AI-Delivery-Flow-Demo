@@ -129,9 +129,14 @@ def split_stories(draft: str) -> list:
 
 def epic_title(text: str) -> str:
     """Title for a Jira epic, with the EPIC: prefix so it is easy to spot on the board."""
-    return f"EPIC: {title_from(text)}"
+    return f"EPIC: {_strip_label(title_from(text))}"
 
 
 def story_title(text: str) -> str:
     """Title for a Jira story, with the STORY: prefix so it is easy to spot on the board."""
-    return f"STORY: {title_from(text)}"
+    return f"STORY: {_strip_label(title_from(text))}"
+
+
+def _strip_label(text: str) -> str:
+    """Remove a leading label the AI adds, such as "Title:" or "Epic title:"."""
+    return re.sub(r"^\s*(epic title|story title|title|epic|story)\s*:\s*", "", text, flags=re.IGNORECASE)
