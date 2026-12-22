@@ -193,6 +193,14 @@ def _merge_pull_request(run: dict) -> str:
     return f"Merged pull request #{number} into main.\nMerge commit: {result['sha']}"
 
 
+def _already_on_page(run: dict) -> bool:
+    """True if the most recent PRD said the requested change is already on the page."""
+    for entry in reversed(run["history"]):
+        if entry["stage"] == "prd":
+            return entry["output"].lstrip().lower().startswith("status: already on the page")
+    return False
+
+
 def approve(run_id: str) -> dict:
     run = get_run(run_id)
     if run["status"] != "waiting_approval":
@@ -200,6 +208,8 @@ def approve(run_id: str) -> dict:
     entry = run["history"][-1]
     if entry.get("edit_ok") is False:
         raise Conflict("This proposed edit did not pass its check, so it can't be approved. Run this step again.")
+    if entry["stage"] in ("epic", "stories") and _already_on_page(run):
+        raise Conflict("The PRD says this change is already on the page, so no Jira items were created. Start a new run with a different requirement.")
     # Jira runs first. If it fails, the step stays waiting, so nothing is approved
     # that didn't reach Jira. (If a later story fails after earlier ones were created,
     # the earlier ones remain in Jira. That's a known limit of this demo.)

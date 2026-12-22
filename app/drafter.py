@@ -5,7 +5,7 @@ from anthropic import Anthropic
 from app.edits import REPO_ROOT
 
 PROMPTS = {
-    "prd": "Write a short product requirements doc: problem, users, goals, three requirements, and out of scope. Under 150 words.",
+    "prd": "First read the current Flow Page code below. Your reply must start with one line that is exactly 'Status: new change' or 'Status: already on the page'. Use the second only if the change the requirement asks for is already in that code; then add one sentence naming what is there and one sentence suggesting a different small change, such as a new colour. After that line, write a short product requirements doc: problem, users, goals, three requirements, and out of scope. Under 150 words.",
     "epic": "Write a Jira epic: a one-line title, then a three-sentence description. Base it on the PRD.",
     "stories": "Write three Jira user stories from the epic. Each has an 'As a / I want / so that' line and three Given/When/Then test conditions.",
     "dev": "Propose one small change to the Flow Page that delivers the stories above. Keep it to one change. First check the current page code below. If the change the requirement asks for is already on the page, do not repeat it: propose one different small change instead (for example, a new colour), and explain that in the note.",
@@ -15,6 +15,9 @@ PROMPTS = {
 
 def _user_message(stage, requirement, previous_output):
     message = f"{PROMPTS[stage]}\n\nRequirement: {requirement}\n\nPrevious output: {previous_output[:4000]}"
+    if stage == "prd":
+        source = (REPO_ROOT / "app" / "static" / "flow.html").read_text(encoding="utf-8")
+        message += "\n\nCurrent contents of app/static/flow.html:\n" + source
     if stage == "dev":
         source = (REPO_ROOT / "app" / "static" / "flow.html").read_text(encoding="utf-8")
         message += (
