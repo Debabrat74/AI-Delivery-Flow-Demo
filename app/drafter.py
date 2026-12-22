@@ -7,7 +7,7 @@ from app.edits import REPO_ROOT
 PROMPTS = {
     "prd": "First read the current Flow Page code below. Your reply must start with one line that is exactly 'Status: new change' or 'Status: already on the page'. Use the second only if the change the requirement asks for is already in that code; then add one sentence naming what is there and one sentence suggesting a different small change, such as a new colour. After that line, write a short product requirements doc: problem, users, goals, three requirements, and out of scope. Under 150 words.",
     "epic": "Write a Jira epic: a one-line title, then a three-sentence description. Base it on the PRD.",
-    "stories": "Write three Jira user stories from the epic. Each has an 'As a / I want / so that' line and three Given/When/Then test conditions.",
+    "stories": "Write three Jira user stories from the epic. Start each story with one plain line in the form 'Story N: <short title>'. No bold, no headings, no markdown. Then an 'As a / I want / so that' line and three Given/When/Then test conditions, each on its own line.",
     "dev": "Propose one small change to the Flow Page that delivers the stories above. Keep it to one change. First check the current page code below. If the change the requirement asks for is already on the page, do not repeat it: propose one different small change instead (for example, a new colour), and explain that in the note.",
     "pr": "Write a GitHub pull request title and a short summary of why the change matters. First line: the title only. Then a blank line and up to three short sentences on the purpose. Do not describe the code change and do not say anything was tested or verified.",
 }

@@ -114,7 +114,13 @@ def title_from(text: str) -> str:
 
 
 def split_stories(draft: str) -> list:
-    """Split a stories draft into one block per 'As a ...' line."""
+    """Split a stories draft into one block per story. Each story starts at its 'Story N:' line when the draft has them."""
+    lines = draft.splitlines()
+    heads = [i for i, line in enumerate(lines) if re.match(r"^\s*[*#]*\s*story\s*\d+\s*:", line, re.IGNORECASE)]
+    if heads:
+        ends = heads[1:] + [len(lines)]
+        blocks = ["\n".join(lines[start:end]).strip() for start, end in zip(heads, ends)]
+        return [block for block in blocks if block] or [draft]
     stories, current = [], []
     for line in draft.splitlines():
         clean = re.sub(r"^[\s\-*\d.)#]+", "", line).replace("*", "").strip()
@@ -139,4 +145,4 @@ def story_title(text: str) -> str:
 
 def _strip_label(text: str) -> str:
     """Remove a leading label the AI adds, such as "Title:" or "Epic title:"."""
-    return re.sub(r"^\s*(epic title|story title|title|epic|story)\s*:\s*", "", text, flags=re.IGNORECASE)
+    return re.sub(r"^\s*(epic title|story title|title|epic|story(?:\s*\d+)?)\s*:\s*", "", text, flags=re.IGNORECASE)
