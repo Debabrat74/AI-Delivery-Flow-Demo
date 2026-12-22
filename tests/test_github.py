@@ -27,7 +27,7 @@ def test_approval_without_a_token_says_nothing_was_created(monkeypatch):
     def fake_draft(stage, requirement, previous):
         return json.dumps({
             "file": "app/static/flow.html",
-            "find": ".s-pending{background:#FEF3C7;opacity:1;color:#1F2937}",
+            "find": ".s-pending{background:#FDE68A;opacity:1;color:#1F2937}",
             "replace": ".s-pending{background:#FCD34D;opacity:1;color:#1F2937}",
         })
 

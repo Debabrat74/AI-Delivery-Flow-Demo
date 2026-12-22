@@ -8,7 +8,7 @@ PROMPTS = {
     "prd": "Write a short product requirements doc: problem, users, goals, three requirements, and out of scope. Under 150 words.",
     "epic": "Write a Jira epic: a one-line title, then a three-sentence description. Base it on the PRD.",
     "stories": "Write three Jira user stories from the epic. Each has an 'As a / I want / so that' line and three Given/When/Then test conditions.",
-    "dev": "Propose one small change to the Flow Page that delivers the stories above. Keep it to one change.",
+    "dev": "Propose one small change to the Flow Page that delivers the stories above. Keep it to one change. First check the current page code below. If the change the requirement asks for is already on the page, do not repeat it: propose one different small change instead (for example, a new colour), and explain that in the note.",
     "pr": "Write a GitHub pull request title and a short summary of why the change matters. First line: the title only. Then a blank line and up to three short sentences on the purpose. Do not describe the code change and do not say anything was tested or verified.",
 }
 
@@ -20,7 +20,8 @@ def _user_message(stage, requirement, previous_output):
         message += (
             "\n\nCurrent contents of app/static/flow.html:\n" + source +
             '\n\nReply with only one JSON object in this form: {"file": "app/static/flow.html", '
-            '"find": "<text copied exactly from the file>", "replace": "<new text>"}'
+            '"find": "<text copied exactly from the file>", "replace": "<new text>", '
+            '"note": "<one sentence: if the requested change was already on the page, say so and name the different change you made; otherwise leave empty>"}'
         )
     return message
 

@@ -51,7 +51,10 @@ def _check_dev_edit(entry: dict) -> None:
     ok, message = edits.check_edit(edit)
     entry["edit"] = edit
     entry["edit_ok"] = ok
-    entry["output"] = edits.format_edit(edit) + "\n\n" + message
+    text = edits.format_edit(edit) + "\n\n" + message
+    if edit.get("note"):
+        text = f"Note: {edit['note']}\n\n" + text
+    entry["output"] = text
 
 
 def _check_workflow(run: dict, stage: str, label: str, branch: str, sha: str = None) -> dict:

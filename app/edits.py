@@ -18,7 +18,10 @@ def parse_edit(text: str):
         except ValueError:
             continue
         if isinstance(data, dict) and all(isinstance(data.get(key), str) for key in ("file", "find", "replace")):
-            return {"file": data["file"], "find": data["find"], "replace": data["replace"]}
+            edit = {"file": data["file"], "find": data["find"], "replace": data["replace"]}
+            if isinstance(data.get("note"), str) and data["note"].strip():
+                edit["note"] = data["note"].strip()
+            return edit
     return None
 
 

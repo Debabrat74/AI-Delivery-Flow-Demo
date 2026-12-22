@@ -45,3 +45,15 @@ def test_failed_check_blocks_approval(monkeypatch):
     runs.advance(run["id"])
     with pytest.raises(runs.Conflict):
         runs.approve(run["id"])
+
+
+def test_note_is_kept_when_given():
+    from app import edits
+    reply = '{"file": "app/static/flow.html", "find": "a", "replace": "b", "note": "Already amber; chose blue."}'
+    assert edits.parse_edit(reply)["note"] == "Already amber; chose blue."
+
+
+def test_empty_note_is_ignored():
+    from app import edits
+    reply = '{"file": "app/static/flow.html", "find": "a", "replace": "b", "note": ""}'
+    assert "note" not in edits.parse_edit(reply)
