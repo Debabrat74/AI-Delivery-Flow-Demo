@@ -195,7 +195,7 @@ async function startRun() {
   try {
     run = await api('/runs', 'POST', { requirement: $('req').value });
     setRunInUrl(run.id);
-    selected = run.current;
+    selected = Math.min(run.current, stages.length - 1);
   } catch (e) { setError(e.message); }
   busy = false; render();
 }
@@ -205,7 +205,7 @@ async function advanceStep() {
   busy = true; render();
   try {
     run = await api('/runs/' + run.id + '/advance', 'POST');
-    selected = run.current;
+    selected = Math.min(run.current, stages.length - 1);
   } catch (e) { setError(e.message); }
   busy = false; render();
 }
@@ -215,7 +215,7 @@ async function approveStep() {
   busy = true; render();
   try {
     run = await api('/runs/' + run.id + '/approve', 'POST');
-    selected = run.current;
+    selected = Math.min(run.current, stages.length - 1);
   } catch (e) { setError(e.message); }
   busy = false; render();
 }
@@ -233,7 +233,7 @@ function loadRunFromUrl() {
   if (!id) return Promise.resolve();
   return api('/runs/' + encodeURIComponent(id), 'GET').then(function (saved) {
     run = saved;
-    selected = saved.current;
+    selected = Math.min(saved.current, stages.length - 1);
   }).catch(function (e) {
     setError('Could not open run ' + id + ': ' + e.message);
   });
