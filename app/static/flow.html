@@ -47,6 +47,7 @@ button:disabled{background:#e2e8f0;color:#94a3b8;border-color:#e2e8f0;box-shadow
 #detail h3{margin:0 0 4px;font-size:17px}
 #doutput{white-space:pre-wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;font-size:13px;margin:12px 0;min-height:48px;font-family:inherit}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
+#doutput.warn{color:#B91C1C;font-weight:600}
 </style>
 </head>
 <body>
@@ -86,6 +87,11 @@ button:disabled{background:#e2e8f0;color:#94a3b8;border-color:#e2e8f0;box-shadow
 </main>
 
 <script>
+function showOutput(text) {
+  const box = $('doutput');
+  box.textContent = text;
+  box.classList.toggle('warn', /^\s*status: already on the page/i.test(text));
+}
 var stages = [];
 var run = null;
 var selected = null;
@@ -171,7 +177,7 @@ function render() {
     $('dtitle').textContent = (selected + 1) + '. ' + LABELS[stages[selected].name];
     $('dmeta').textContent = KIND[stages[selected].kind] + ' · ' + STATE[stageState(selected)];
     var entry = run && run.history[selected];
-    $('doutput').textContent = entry ? entry.output : 'Not run yet.';
+    showOutput(entry ? entry.output : 'Not run yet.');
   }
 
   var onCurrent = run && selected === run.current;
