@@ -81,3 +81,27 @@ PM lessons from building the demo, for the LinkedIn showcase. Each entry: what h
 **What it teaches.** Most of the effort in a real release is in access, secrets, and configuration, not in features. Each failure was a single character or a missing name, and each one showed up as a clear error in a log.
 
 **PM takeaway.** Plan time for access and configuration when you estimate a launch. Keep a short checklist of every secret, its name, and where it lives, and never paste a secret into a chat or a document. When a deploy fails, read the first red line of its log before you change anything.
+
+## D10. Our app has its own API, and it calls three others (Dec 22, 2026)
+
+**What happened.** The flow page does not talk to Jira, GitHub, or Anthropic directly. It calls a small API that we built into the app: start a run, advance a step, approve a step. FastAPI generates the `/docs` page that lists those actions. The app then calls three existing APIs, each with its own key: Jira's API to create epics and stories, GitHub's API to create branches, commits, pull requests, read test and deploy results, and merge, and Anthropic's API to write the drafts. We did not use MCP, which is a separate way for AI tools to connect. Every call here is a plain HTTPS request, and every key lives only in the server's settings file, so neither the browser nor the chat ever sees one.
+
+**What it teaches.** Most business automation is one team's API calling other teams' APIs, with the key as the permission boundary. The screen stays simple because the app's own API holds the rules, such as the duplicate-change guard and the approval checks, in one place.
+
+**PM takeaway.** For each integration, write down four things: which system, what it lets the product do, which key, and who can revoke it. Keep keys on the server and out of screens and documents. Put the business rules in your own API layer, not in the screen, so every caller gets the same behaviour.
+
+## D11. AI output must be in a format the code can read (Dec 22, 2026)
+
+**What happened.** The first stories draft came back with bold headings, such as "**Story 1: ...**" followed by "**As a**" on its own line. The app split stories at the "As a" line and took each title from the first line of its block. The result was three Jira titles that read "As a flow board user," for two of the stories. The fix had two parts: the instructions now ask for a plain "Story N:" line with no bold or headings, and the app starts each story at its "Story N:" line. We tested the fix on the old draft and on the new format before it reached the server.
+
+**What it teaches.** An AI reply is text, and the code downstream is a parser. When the parser depends on a shape the AI does not always produce, the output looks right to a reader and breaks in the system. Specifying the exact format in the prompt and making the parser accept it is the fix.
+
+**PM takeaway.** Whenever AI output feeds a system, such as Jira, a database, or a pull request, write the required format into the spec and test it with a sample from the AI before going live. Then check the real output in the destination system, not only in the chat panel. A clean screen can hide wrong titles.
+
+## D12. Who tests the change? Automated tests are the gate, and a gate can block for the wrong reason (Dec 22, 2026)
+
+**What happened.** When the flow updated the branch, GitHub Actions ran the test suite on its own servers: 67 automatic tests from the `tests/` folder, configured in `.github/workflows/ci.yml`. Nobody ran them by hand, and the AI did not check its own work. The app only read the result GitHub reported, and the panel links to that exact run, so anyone can open it and see each test. The first run failed. One test looked for the old amber colour in the page, and the change had just removed that colour. The test was blocking a correct change for the wrong reason. It was the same kind of mistake as lesson D8, and it came back because we had fixed only that one test and not the pattern behind it. We changed the test to look for text that stays on the page, confirmed it passed with both the old and the new colour, and the gate then approved the branch.
+
+**What it teaches.** An automated test is only as good as what it checks. A test that depends on content that is meant to change will fail on good work, and a failing gate can look like the system working when the test itself is wrong. You need both kinds of check: the gate that stops bad work, and a review of why the gate stopped.
+
+**PM takeaway.** When the gate says no, ask two questions: is the change wrong, or is the test wrong? Keep a short list of checks that depend on live content, and review it whenever the content changes. Also make sure the team can see who ran each check and open the exact run, so the evidence is visible to anyone reviewing the work.
