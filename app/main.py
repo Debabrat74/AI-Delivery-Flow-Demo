@@ -4,7 +4,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
-from app import jira, runs
+from app import github, jira, runs
 from app.envfile import ENV_FILE, load_env_file
 from app.stages import STAGES
 
@@ -24,6 +24,8 @@ class NewRun(BaseModel):
 def _call(fn, run_id: str):
     try:
         return fn(run_id)
+    except github.GitHubError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
     except runs.NotFound:
         raise HTTPException(status_code=404, detail="Run not found")
     except runs.Conflict as exc:
@@ -53,6 +55,14 @@ def jira_status():
         return {"configured": True, "ok": False, "message": str(exc)}
 
 
+@app.get("/github/status")
+def github_status():
+    try:
+        return github.check_connection()
+    except github.GitHubError as exc:
+        return {"configured": True, "ok": False, "message": str(exc)}
+
+
 @app.post("/runs", status_code=201)
 def create_run(body: NewRun):
     return runs.create_run(body.requirement)
@@ -77,4 +87,6 @@ def approve(run_id: str):
     except runs.Conflict as exc:
         raise HTTPException(status_code=409, detail=str(exc))
     except jira.JiraError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+    except github.GitHubError as exc:
         raise HTTPException(status_code=502, detail=str(exc))

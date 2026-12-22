@@ -188,6 +188,7 @@ async function startRun() {
   busy = true; render();
   try {
     run = await api('/runs', 'POST', { requirement: $('req').value });
+    setRunInUrl(run.id);
     selected = run.current;
   } catch (e) { setError(e.message); }
   busy = false; render();
@@ -217,8 +218,25 @@ $('start').addEventListener('click', startRun);
 $('advance').addEventListener('click', advanceStep);
 $('approve').addEventListener('click', approveStep);
 
+function setRunInUrl(id) {
+  history.replaceState(null, '', '?run=' + encodeURIComponent(id));
+}
+
+function loadRunFromUrl() {
+  var id = new URLSearchParams(window.location.search).get('run');
+  if (!id) return Promise.resolve();
+  return api('/runs/' + encodeURIComponent(id), 'GET').then(function (saved) {
+    run = saved;
+    selected = saved.current;
+  }).catch(function (e) {
+    setError('Could not open run ' + id + ': ' + e.message);
+  });
+}
+
 api('/stages').then(function (list) {
   stages = list;
+  return loadRunFromUrl();
+}).then(function () {
   render();
 }).catch(function (e) {
   setError('Could not load the flow: ' + e.message);

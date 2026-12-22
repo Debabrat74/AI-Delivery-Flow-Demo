@@ -1,0 +1,26 @@
+# Runs the demo on the VPS behind Traefik (the same reverse proxy FulfillIQ uses).
+# The server keeps its own .env file (secrets, never in git) next to this file.
+services:
+  aiflow:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: aiflow
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    volumes:
+      - ./data/runs:/app/docs/runs
+    networks:
+      - n8n_default
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=n8n_default
+      - traefik.http.routers.aiflow.entrypoints=websecure
+      - traefik.http.routers.aiflow.rule=Host(`aiflow.atarbabed.cloud`)
+      - traefik.http.routers.aiflow.tls.certresolver=mytlschallenge
+      - traefik.http.services.aiflow.loadbalancer.server.port=8000
+
+networks:
+  n8n_default:
+    external: true

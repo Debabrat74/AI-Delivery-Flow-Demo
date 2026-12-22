@@ -3,3 +3,5 @@ __pycache__/
 .venv/
 .env
 docs/runs/
+deploy/data/
+deploy/docker-compose.override.yml
