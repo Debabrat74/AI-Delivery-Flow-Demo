@@ -153,7 +153,7 @@ function makeCard(i) {
 
 function render() {
   $('status').textContent = statusText();
-  if (run && selected === null) { selected = run.current; }
+  if (run && selected === null) { selected = Math.min(run.current, stages.length - 1); }
 
   var rows = [$('row1'), $('row2')];
   rows[0].innerHTML = '';
