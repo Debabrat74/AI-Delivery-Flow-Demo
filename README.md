@@ -1,4 +1,4 @@
-# AI Delivery Flow Demo
+# AI Delivery Flow
 
 A concept prototype of how a software change moves from a business requirement to a live rollout. A person approves every step, and AI drafts the documents where it helps. The goal is to show how product management, Jira-style planning, GitHub workflows, and API design fit together.
 

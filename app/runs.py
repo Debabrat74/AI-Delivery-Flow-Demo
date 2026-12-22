@@ -170,7 +170,7 @@ def _pr_body(run: dict, description: str) -> str:
         lines.append(f"Jira epic: {run['jira_epic']} {jira.browse_url(run['jira_epic'])}".rstrip())
     for key in run.get("jira_stories", []):
         lines.append(f"Jira story: {key} {jira.browse_url(key)}".rstrip())
-    lines += ["", f"Created by the AI Delivery Flow demo, run {run['id']}."]
+    lines += ["", f"Created by the AI Delivery Flow app, run {run['id']}."]
     return "\n".join(lines)
 
 

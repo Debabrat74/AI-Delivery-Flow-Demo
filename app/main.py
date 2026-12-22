@@ -12,7 +12,7 @@ from app.stages import STAGES
 load_env_file(ENV_FILE)
 runs.restore_runs()
 
-app = FastAPI(title="AI Delivery Flow Demo")
+app = FastAPI(title="AI Delivery Flow")
 
 FLOW_PAGE = Path(__file__).parent / "static" / "flow.html"
 
