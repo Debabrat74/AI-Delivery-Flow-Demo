@@ -50,3 +50,13 @@ def test_no_run_for_the_merge_commit_yet(monkeypatch):
         {"status": "completed", "conclusion": "success", "head_sha": "old", "html_url": "https://example.com/run/6"},
     ])
     assert github.latest_test_run("main", "merge", "CI")["state"] == "none"
+
+
+def test_workflow_name_is_part_of_the_request(monkeypatch):
+    paths = []
+    def fake_request(method, path, body=None):
+        paths.append(path)
+        return {"workflow_runs": []}
+    monkeypatch.setattr(github, "_request", fake_request)
+    github.latest_test_run("main", "abc", "Deploy", workflow="deploy.yml")
+    assert paths == ["/actions/workflows/deploy.yml/runs?branch=main&per_page=10"]

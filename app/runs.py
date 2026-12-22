@@ -57,9 +57,9 @@ def _check_dev_edit(entry: dict) -> None:
     entry["output"] = text
 
 
-def _check_workflow(run: dict, stage: str, label: str, branch: str, sha: str = None) -> dict:
+def _check_workflow(run: dict, stage: str, label: str, branch: str, sha: str = None, workflow: str = None) -> dict:
     """Read a GitHub Actions result. Only a passed result can move on."""
-    result = github.latest_test_run(branch, sha, label)
+    result = github.latest_test_run(branch, sha, label, workflow=workflow)
     entry = {"stage": stage, "kind": "tool", "output": result["message"], "approved": False, "test_state": result["state"]}
     last = run["history"][-1]
     if last["stage"] == stage and not last["approved"]:
@@ -75,7 +75,7 @@ def _check_tests(run: dict) -> dict:
     """Read the GitHub test result for this run's branch."""
     if not run.get("branch"):
         raise Conflict("No branch exists for this run yet, so there are no tests to check. Run the Dev step first.")
-    return _check_workflow(run, "test", "Tests", run["branch"])
+    return _check_workflow(run, "test", "Tests", run["branch"], workflow="ci.yml")
 
 
 def _check_ci(run: dict) -> dict:
@@ -85,7 +85,14 @@ def _check_ci(run: dict) -> dict:
         run["merge_sha"] = github.merged_commit_sha(run["pull_request_number"])
     if not run.get("merge_sha"):
         raise Conflict("The merge has not happened yet, so there is no commit on main to check. Run the Merge step first.")
-    return _check_workflow(run, "ci", "CI", "main", run["merge_sha"])
+    return _check_workflow(run, "ci", "CI", "main", run["merge_sha"], workflow="ci.yml")
+
+
+def _check_cd(run: dict) -> dict:
+    """Read the GitHub Deploy result for the exact commit the merge created on main."""
+    if not run.get("merge_sha"):
+        raise Conflict("The merge has not happened yet, so there is nothing to deploy. Run the Merge step first.")
+    return _check_workflow(run, "cd", "Deploy", "main", run["merge_sha"], workflow="deploy.yml")
 
 
 def advance(run_id: str) -> dict:
@@ -99,6 +106,8 @@ def advance(run_id: str) -> dict:
         return _check_tests(run)
     if name == "ci" and github.is_configured():
         return _check_ci(run)
+    if name == "cd" and github.is_configured():
+        return _check_cd(run)
     previous = run["history"][-1]["output"]
     output = run_stage(name, kind, run["requirement"], previous)
     entry = {"stage": name, "kind": kind, "output": output, "approved": False}

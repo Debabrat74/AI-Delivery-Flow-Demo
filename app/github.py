@@ -107,10 +107,14 @@ def open_pull_request(branch: str, title: str, body: str) -> dict:
     return {"number": pr["number"], "url": pr["html_url"]}
 
 
-def latest_test_run(branch: str, sha: str = None, label: str = "Tests") -> dict:
+def latest_test_run(branch: str, sha: str = None, label: str = "Tests", workflow: str = None) -> dict:
     """Read the newest GitHub Actions run for a branch (or only for one commit, if sha is given): running, passed, failed, or none yet."""
     query = urllib.parse.quote(branch, safe="")
-    found = _request("GET", f"/actions/runs?branch={query}&per_page=10").get("workflow_runs", [])
+    if workflow:
+        path = f"/actions/workflows/{workflow}/runs?branch={query}&per_page=10"
+    else:
+        path = f"/actions/runs?branch={query}&per_page=10"
+    found = _request("GET", path).get("workflow_runs", [])
     if sha:
         found = [r for r in found if r.get("head_sha") == sha]
     if not found:
