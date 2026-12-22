@@ -49,3 +49,35 @@ PM lessons from building the demo, for the LinkedIn showcase. Each entry: what h
 
 **PM takeaway.** Before a demo or test, ask what kind of change was made and what a restart would destroy. Treat "what survives a restart?" as a requirement, not an afterthought. As a consultant, I should name these nuances up front, before you spend time on a workaround.
 
+
+## D6. Use AI for judgment, and code for rules that must never bend (Dec 22, 2026)
+
+**What happened.** The demo's AI can read the Flow Page and notice that the requested colour change is already there. It can then suggest a different colour and explain why. That is a judgment call, and AI is good at it. But the rule "do not create the same Jira epic twice" must hold every time, so the app blocks Jira in code when the PRD says the change is already on the page. The AI flags the problem, and the code enforces the stop.
+
+**What it teaches.** AI is strong at reading messy context and suggesting a sensible next step. It is weak as the only guard on an action with real consequences, because its answer can vary from one run to the next.
+
+**PM takeaway.** For each step, ask two questions. Does this need judgment on unclear input? Then AI fits. Does a wrong answer create a real-world side effect, such as a duplicate ticket, a merged change, or a deployment? Then put a rule in code, and let AI supply the explanation the rule displays.
+
+## D7. Expect repeat requests, and decide what happens to them (Dec 22, 2026)
+
+**What happened.** The demo's default requirement asked to change the grey "Not started" cards to amber. That change had already shipped in an earlier release. Running the same requirement again would have created duplicate Jira items and tried to change the page a second time. We added three layers: the Dev step proposes a different colour when the change is already present, the PRD step begins with a status line, and the Jira step refuses to create items when that status says the change is already there.
+
+**What it teaches.** Real teams repeat requests all the time. A flow that has no answer for "already done" will quietly do the work twice. Once a requirement has shipped, its status should be checked before any new work starts.
+
+**PM takeaway.** Add a "what if this already exists?" question to every requirement and every automated step. Decide the answer up front: skip, suggest an alternative, or stop and ask. Write it into the spec, not into the AI prompt alone.
+
+## D8. A test that reads live content breaks when the content changes (Dec 22, 2026)
+
+**What happened.** One test checked that a proposed edit matched the old colour code in the Flow Page. After the amber change was merged, that text no longer existed. The test passed on our computer, where the page was older, and failed on GitHub, where it was current. The continuous integration (CI) check on GitHub caught it before anything reached the server. The deploy step was skipped automatically.
+
+**What it teaches.** Tests should check behaviour, not a snapshot of live content. When a test depends on a specific colour, sentence, or number, every legitimate change to that content becomes a broken test. A test that runs on a clean copy of the code, as GitHub does, also catches differences that a local copy hides.
+
+**PM takeaway.** Ask the team to separate "the code works" from "the content is what we expect". Let the test pass when the behaviour is right, and make the content checks deliberate. Also trust a deploy pipeline that stops itself when a check fails. A skipped deploy is a good result.
+
+## D9. The last part of a demo is access, not code (Dec 22, 2026)
+
+**What happened.** The app worked on our computer long before it ran on the server. Getting it live took a password page in front of the app, a key that lets GitHub log in to the server, three GitHub secrets, and a rebuild with both configuration files named. Three small problems slowed the launch. The first start skipped the password file, which left the page open until we fixed the start command. A copied key picked up Windows line endings and was unreadable on the server. A secret name was typed with a stray space.
+
+**What it teaches.** Most of the effort in a real release is in access, secrets, and configuration, not in features. Each failure was a single character or a missing name, and each one showed up as a clear error in a log.
+
+**PM takeaway.** Plan time for access and configuration when you estimate a launch. Keep a short checklist of every secret, its name, and where it lives, and never paste a secret into a chat or a document. When a deploy fails, read the first red line of its log before you change anything.
